@@ -1,3 +1,7 @@
 <Solution>
   <Project Path="StorePos.Api/StorePos.Api.csproj" />
+  <Project Path="StorePos.Application/StorePos.Application.csproj" />
+  <Project Path="StorePos.Domain/StorePos.Domain.csproj" />
+  <Project Path="StorePos.Infrastructure/StorePos.Infrastructure.csproj" />
+  <Project Path="StorePos.Tests/StorePos.Tests.csproj" />
 </Solution>

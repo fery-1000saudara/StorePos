@@ -1,6 +1,146 @@
-@StorePos.Api_HostAddress = http://localhost:5032
+@StorePos_HostAddress = http://localhost:5032
 
-GET {{StorePos.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Login (Seeded Admin)
+# @name loginAdmin
+POST {{StorePos_HostAddress}}/api/auth/login
+Content-Type: application/json
 
-###
+{
+  "usernameOrEmail": "admin",
+  "password": "Admin@12345"
+}
+
+### Get Current User (/me)
+GET {{StorePos_HostAddress}}/api/auth/me
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+### Register New Cashier
+POST {{StorePos_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "cashier1",
+  "email": "cashier1@storepos.local",
+  "fullName": "Cashier Satu",
+  "password": "Password@123"
+}
+
+### Confirm Email
+POST {{StorePos_HostAddress}}/api/auth/confirm-email
+Content-Type: application/json
+
+{
+  "email": "cashier1@storepos.local",
+  "token": "REPLACE_WITH_VERIFICATION_TOKEN"
+}
+
+### Resend Verification Email
+POST {{StorePos_HostAddress}}/api/auth/resend-verification
+Content-Type: application/json
+
+{
+  "email": "cashier1@storepos.local"
+}
+
+### Refresh Token
+POST {{StorePos_HostAddress}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{loginAdmin.response.body.$.refreshToken}}"
+}
+
+### Change Password
+POST {{StorePos_HostAddress}}/api/auth/change-password
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "Admin@12345",
+  "newPassword": "NewAdmin@12345"
+}
+
+### Forgot Password
+POST {{StorePos_HostAddress}}/api/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "cashier1@storepos.local"
+}
+
+### Reset Password
+POST {{StorePos_HostAddress}}/api/auth/reset-password
+Content-Type: application/json
+
+{
+  "email": "cashier1@storepos.local",
+  "token": "REPLACE_WITH_RESET_TOKEN",
+  "newPassword": "NewPassword@123"
+}
+
+### Logout (Revoke Refresh Token)
+POST {{StorePos_HostAddress}}/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{loginAdmin.response.body.$.refreshToken}}"
+}
+
+### Logout All Sessions
+POST {{StorePos_HostAddress}}/api/auth/logout-all
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+### [Admin] List Users
+GET {{StorePos_HostAddress}}/api/users?page=1&pageSize=20
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+### [Admin] List Available Roles
+GET {{StorePos_HostAddress}}/api/users/roles
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+### [Admin] Create User
+POST {{StorePos_HostAddress}}/api/users
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "username": "manager1",
+  "email": "manager1@storepos.local",
+  "fullName": "Manager Satu",
+  "password": "Password@123",
+  "roles": ["Manager"],
+  "isActive": true,
+  "emailConfirmed": true
+}
+
+### [Admin] Get User By Id
+GET {{StorePos_HostAddress}}/api/users/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+
+### [Admin] Update User
+PUT {{StorePos_HostAddress}}/api/users/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Manager Updated",
+  "email": "manager1.updated@storepos.local"
+}
+
+### [Admin] Activate / Deactivate User
+PATCH {{StorePos_HostAddress}}/api/users/00000000-0000-0000-0000-000000000000/status
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### [Admin] Set User Roles
+PUT {{StorePos_HostAddress}}/api/users/00000000-0000-0000-0000-000000000000/roles
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "roles": ["Manager", "Cashier"]
+}
